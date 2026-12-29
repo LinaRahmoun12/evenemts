@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ evenement.titre }}{% endblock %}
+
+{% block body %}
+    <h1>{{ evenement.titre }}</h1>
+    <p>{{ evenement.description }}</p>
+    <ul class="list-group mb-3">
+        <li class="list-group-item">Lieu : {{ evenement.lieu }}</li>
+        <li class="list-group-item">Date : {{ evenement.dateEvenement|date('d/m/Y H:i') }}</li>
+        <li class="list-group-item">Capacité : {{ evenement.capacite }}</li>
+        <li class="list-group-item">Places restantes : {{ evenement.placesRestantes }}</li>
+    </ul>
+
+    <a href="{{ path('app_evenement_index') }}" class="btn btn-secondary">Retour</a>
+    <a href="{{ path('app_evenement_edit', {id: evenement.id}) }}" class="btn btn-warning">Modifier</a>
+    {{ include('evenement/_delete_form.html.twig') }}
+{% endblock %}
