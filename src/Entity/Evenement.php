@@ -19,7 +19,7 @@ class Evenement
     /**
      * @var Collection<int, Inscription>
      */
-    #[ORM\OneToMany(targetEntity: Inscription::class, mappedBy: 'evenement')]
+    #[ORM\OneToMany(targetEntity: Inscription::class, mappedBy: 'evenement', cascade: ['remove'])]
     private Collection $inscriptions;
 
     #[ORM\Column(length: 255)]

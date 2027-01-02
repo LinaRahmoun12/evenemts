@@ -5,6 +5,7 @@
 {% block body %}
     <h1>Liste des événements</h1>
     <a href="{{ path('app_evenement_new') }}" class="btn btn-primary mb-3">Nouvel événement</a>
+    <a href="{{ path('app_participant_index') }}" class="btn btn-secondary mb-3">Participants</a>
 
     <table class="table table-striped">
         <thead>
@@ -28,6 +29,7 @@
                 <td>
                     <a href="{{ path('app_evenement_show', {id: evenement.id}) }}" class="btn btn-sm btn-info">Détails</a>
                     <a href="{{ path('app_evenement_edit', {id: evenement.id}) }}" class="btn btn-sm btn-warning">Modifier</a>
+                    <a href="{{ path('app_inscription', {id: evenement.id}) }}" class="btn btn-sm btn-success">Inscriptions</a>
                 </td>
             </tr>
         {% else %}

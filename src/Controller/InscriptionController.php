@@ -1,29 +1,64 @@
 <?php
 
-namespace App\Form;
+namespace App\Controller;
 
+use App\Entity\Evenement;
 use App\Entity\Inscription;
-use App\Entity\Participant;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
-use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\FormBuilderInterface;
-use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\NotNull;
+use App\Form\InscriptionType;
+use App\Repository\InscriptionRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
 
-class InscriptionType extends AbstractType
+class InscriptionController extends AbstractController
 {
-    public function buildForm(FormBuilderInterface $builder, array $options): void
+    #[Route('/evenement/{id}/inscriptions', name: 'app_inscription', methods: ['GET', 'POST'])]
+    public function index(Evenement $evenement, Request $request, InscriptionRepository $repo, EntityManagerInterface $em): Response
     {
-        $builder->add('participant', EntityType::class, [
-            'class' => Participant::class,
-            'choice_label' => fn (Participant $p) => $p->getNom().' '.$p->getPrenom().' ('.$p->getEmail().')',
-            'placeholder' => 'Choisir un participant',
-            'constraints' => [new NotNull()],
+        $inscription = new Inscription();
+        $form = $this->createForm(InscriptionType::class, $inscription);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $doublon = $repo->findOneBy([
+                'evenement' => $evenement,
+                'participant' => $inscription->getParticipant(),
+                'statut' => 'active',
+            ]);
+
+            if ($doublon) {
+                $this->addFlash('danger', 'Ce participant est déjà inscrit.');
+            } elseif ($evenement->getPlacesRestantes() <= 0) {
+                $this->addFlash('danger', 'Événement complet.');
+            } else {
+                $inscription->setEvenement($evenement);
+                $inscription->setDateInscription(new \DateTime());
+                $inscription->setStatut('active');
+                $em->persist($inscription);
+                $em->flush();
+                $this->addFlash('success', 'Inscription enregistrée.');
+            }
+
+            return $this->redirectToRoute('app_inscription', ['id' => $evenement->getId()]);
+        }
+
+        return $this->render('inscription/index.html.twig', [
+            'evenement' => $evenement,
+            'form' => $form,
         ]);
     }
 
-    public function configureOptions(OptionsResolver $resolver): void
+    #[Route('/inscription/{id}/annuler', name: 'app_inscription_annuler', methods: ['POST'])]
+    public function annuler(Inscription $inscription, Request $request, EntityManagerInterface $em): Response
     {
-        $resolver->setDefaults(['data_class' => Inscription::class]);
+        if ($this->isCsrfTokenValid('annuler'.$inscription->getId(), $request->getPayload()->getString('_token'))) {
+            $inscription->setStatut('annulee');
+            $em->flush();
+            $this->addFlash('success', 'Inscription annulée.');
+        }
+
+        return $this->redirectToRoute('app_inscription', ['id' => $inscription->getEvenement()->getId()]);
     }
 }
