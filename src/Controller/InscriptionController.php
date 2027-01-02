@@ -47,6 +47,7 @@ class InscriptionController extends AbstractController
         return $this->render('inscription/index.html.twig', [
             'evenement' => $evenement,
             'form' => $form,
+            'actifs' => $repo->findActives($evenement),
         ]);
     }
 

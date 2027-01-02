@@ -28,18 +28,16 @@
             </tr>
         </thead>
         <tbody>
-        {% for i in evenement.inscriptions %}
+        {% for i in actifs %}
             <tr>
                 <td>{{ i.participant.nom }} {{ i.participant.prenom }}</td>
                 <td>{{ i.dateInscription|date('d/m/Y H:i') }}</td>
                 <td>{{ i.statut }}</td>
                 <td>
-                    {% if i.statut == 'active' %}
-                        <form method="post" action="{{ path('app_inscription_annuler', {id: i.id}) }}">
-                            <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ i.id) }}">
-                            <button class="btn btn-sm btn-danger">Annuler</button>
-                        </form>
-                    {% endif %}
+                    <form method="post" action="{{ path('app_inscription_annuler', {id: i.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ i.id) }}">
+                        <button class="btn btn-sm btn-danger">Annuler</button>
+                    </form>
                 </td>
             </tr>
         {% else %}

@@ -25,7 +25,13 @@
                 <td>{{ evenement.lieu }}</td>
                 <td>{{ evenement.dateEvenement|date('d/m/Y H:i') }}</td>
                 <td>{{ evenement.capacite }}</td>
-                <td>{{ evenement.placesRestantes }}</td>
+                <td>
+                    {% if evenement.placesRestantes == 0 %}
+                        <span class="badge bg-danger">Complet</span>
+                    {% else %}
+                        {{ evenement.placesRestantes }}
+                    {% endif %}
+                </td>
                 <td>
                     <a href="{{ path('app_evenement_show', {id: evenement.id}) }}" class="btn btn-sm btn-info">Détails</a>
                     <a href="{{ path('app_evenement_edit', {id: evenement.id}) }}" class="btn btn-sm btn-warning">Modifier</a>
